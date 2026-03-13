@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Audit Logger Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .report-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .report-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .report-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .report-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .report-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .report-section h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #667eea;
+            color: #333;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-pass {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .export-button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .export-button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Reports</h1>
+            <p>Comprehensive audit and compliance reports</p>
+        </header>
+
+        <div class="content">
+            <div class="nav-buttons">
+                <a href="/" class="btn-back">← Back to Dashboard</a>
+            </div>
+
+            <div class="reports-grid">
+                <div class="report-card" onclick="scrollTo('#compliance')">
+                    <div class="report-icon">✅</div>
+                    <h3>Compliance Report</h3>
+                    <p>View compliance status and violations</p>
+                </div>
+                <div class="report-card" onclick="scrollTo('#summary')">
+                    <div class="report-icon">📈</div>
+                    <h3>Summary Report</h3>
+                    <p>Overall statistics and trends</p>
+                </div>
+                <div class="report-card" onclick="scrollTo('#detailed')">
+                    <div class="report-icon">📋</div>
+                    <h3>Detailed Report</h3>
+                    <p>In-depth audit trail analysis</p>
+                </div>
+            </div>
+
+            <!-- Compliance Report -->
+            <div class="report-section" id="compliance">
+                <h2>✅ Compliance Report</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Total Complaints</div>
+                        <div class="stat-value" id="totalComplaints">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Compliant</div>
+                        <div class="stat-value" id="compliant">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Non-Compliant</div>
+                        <div class="stat-value" id="nonCompliant">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Compliance Rate</div>
+                        <div class="stat-value" id="complianceRate">0%</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 10px;">Compliance Distribution</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="complianceBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <button class="export-button" onclick="exportReport('compliance')">📥 Export Compliance Report</button>
+            </div>
+
+            <!-- Summary Report -->
+            <div class="report-section" id="summary">
+                <h2>📈 Summary Report</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Processing Status</div>
+                        <div class="stat-value" id="processing">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-value" id="completed">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Failed</div>
+                        <div class="stat-value" id="failed">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Avg Processing Time</div>
+                        <div class="stat-value" id="avgTime">N/A</div>
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 10px;">Status Distribution</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Count</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statusTable">
+                            <tr>
+                                <td><span class="status-badge status-pass">PASS</span></td>
+                                <td id="passCount">0</td>
+                                <td id="passPercent">0%</td>
+                            </tr>
+                            <tr>
+                                <td><span class="status-badge status-fail">FAIL</span></td>
+                                <td id="failCount">0</td>
+                                <td id="failPercent">0%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="export-button" onclick="exportReport('summary')">📥 Export Summary Report</button>
+            </div>
+
+            <!-- Detailed Report -->
+            <div class="report-section" id="detailed">
+                <h2>📋 Detailed Report</h2>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Complaint ID</th>
+                                <th>Status</th>
+                                <th>Processing Time</th>
+                                <th>Compliance</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailedTable">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 30px; color: #999;">
+                                    No complaints processed yet
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="export-button" onclick="exportReport('detailed')">📥 Export Detailed Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load reports data on page load
+        async function loadReports() {
+            try {
+                const response = await fetch('/api/reports/compliance');
+                const data = await response.json();
+                updateReports(data);
+            } catch (error) {
+                console.error('Error loading reports:', error);
+            }
+        }
+
+        function updateReports(data) {
+            // Update compliance stats
+            document.getElementById('totalComplaints').textContent = data.total || 0;
+            document.getElementById('compliant').textContent = data.compliant || 0;
+            document.getElementById('nonCompliant').textContent = data.non_compliant || 0;
+            const complianceRate = data.total > 0 ? Math.round((data.compliant / data.total) * 100) : 0;
+            document.getElementById('complianceRate').textContent = complianceRate + '%';
+            document.getElementById('complianceBar').style.width = complianceRate + '%';
+
+            // Update summary stats
+            document.getElementById('processing').textContent = data.processing || 0;
+            document.getElementById('completed').textContent = data.completed || 0;
+            document.getElementById('failed').textContent = data.failed || 0;
+            document.getElementById('avgTime').textContent = data.avg_time || 'N/A';
+
+            // Update status table
+            const total = data.total || 1;
+            document.getElementById('passCount').textContent = data.pass || 0;
+            document.getElementById('passPercent').textContent = Math.round(((data.pass || 0) / total) * 100) + '%';
+            document.getElementById('failCount').textContent = data.fail || 0;
+            document.getElementById('failPercent').textContent = Math.round(((data.fail || 0) / total) * 100) + '%';
+        }
+
+        function scrollTo(selector) {
+            const element = document.querySelector(selector);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function exportReport(type) {
+            alert(`Exporting ${type} report... (Feature coming soon)`);
+            // TODO: Implement export functionality
+        }
+
+        // Load on page load
+        loadReports();
+
+        // Refresh every 30 seconds
+        setInterval(loadReports, 30000);
+    </script>
+</body>
+</html>

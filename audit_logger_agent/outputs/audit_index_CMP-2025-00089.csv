@@ -1,0 +1,9 @@
+workflow_step,agent_id,timestamp,status,complaint_id,customer_id,validation_status
+Complaint_Classifier,CLA-01,2026-02-13T16:59:34.630366Z,completed,CMP-2025-00089,100034,pass
+Unknown,ECA-01,2026-02-13T16:59:34.630768Z,completed,CMP-2025-00089,100034,failed
+Unknown,RPA-01,2026-02-13T16:59:34.631053Z,completed,CMP-2025-00089,100034,failed
+Unknown,Unknown,2026-02-13T16:59:34.631373Z,completed,CMP-2025-00089,100034,failed
+Complaint_Classifier,CLA-01,2026-02-13T16:59:34.632232Z,completed,CMP-2025-00089,100034,pass
+Unknown,ECA-01,2026-02-13T16:59:34.632267Z,completed,CMP-2025-00089,100034,failed
+Unknown,RPA-01,2026-02-13T16:59:34.632291Z,completed,CMP-2025-00089,100034,failed
+Unknown,Unknown,2026-02-13T16:59:34.632310Z,completed,CMP-2025-00089,100034,failed

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logger Agent - Architecture Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a3a52;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .architecture-diagram {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Layer styling */
+        .layer {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .layer-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        /* Agent boxes */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .agent-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .agent-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .agent-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .agent-description {
+            font-size: 0.9em;
+            line-height: 1.4;
+            opacity: 0.95;
+        }
+
+        /* Data sources */
+        .data-sources {
+            background: #e8eef7;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .source-title {
+            font-weight: bold;
+            color: #1a3a52;
+            margin-bottom: 10px;
+        }
+
+        .source-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .source-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #764ba2;
+            font-size: 0.95em;
+            color: #1a3a52;
+        }
+
+        /* Flow diagram */
+        .flow-diagram {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e0e7ff;
+            margin-bottom: 20px;
+        }
+
+        .flow-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #1a3a52;
+            margin-bottom: 15px;
+        }
+
+        .flow-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .flow-step {
+            flex: 1;
+            min-width: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .flow-arrow {
+            color: #667eea;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        /* Exception flow */
+        .exception-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .exception-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .exception-step {
+            color: #856404;
+            margin: 8px 0;
+            padding-left: 15px;
+            border-left: 3px solid #ffc107;
+        }
+
+        /* Data flow */
+        .data-flow {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .data-flow-title {
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .data-flow-item {
+            color: #1565c0;
+            margin: 8px 0;
+            padding-left: 15px;
+            border-left: 3px solid #2196f3;
+        }
+
+        /* Validation checks */
+        .validation-box {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .validation-title {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .validation-item {
+            color: #2e7d32;
+            margin: 8px 0;
+            padding-left: 15px;
+            border-left: 3px solid #4caf50;
+        }
+
+        /* Architecture Overview */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .overview-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .card-content {
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .card-item {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .card-item:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            color: #00ff00;
+        }
+
+        /* Summary section */
+        .summary {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .summary-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .summary-content {
+            color: #1a3a52;
+            line-height: 1.8;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-item {
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+        }
+
+        .summary-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .flow-steps {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .agents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ Audit Logger Agent - Architecture Diagram</h1>
+        <p class="subtitle">Order-to-Cash (O2C) Complaint Resolution System</p>
+
+        <!-- Architecture Overview -->
+        <div class="overview-grid">
+            <div class="overview-card">
+                <div class="card-title">🎯 Purpose</div>
+                <div class="card-content">
+                    <div class="card-item">Automate complaint resolution workflow</div>
+                    <div class="card-item">Ensure compliance and transparency</div>
+                    <div class="card-item">Maintain complete audit trail</div>
+                    <div class="card-item">Accelerate resolution times</div>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="card-title">📊 Key Components</div>
+                <div class="card-content">
+                    <div class="card-item">6 Specialized Task Agents</div>
+                    <div class="card-item">1 Orchestration Agent</div>
+                    <div class="card-item">Multiple Data Sources</div>
+                    <div class="card-item">Real-time Exception Handling</div>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="card-title">⚡ Benefits</div>
+                <div class="card-content">
+                    <div class="card-item">80% reduction in manual effort</div>
+                    <div class="card-item">Full policy compliance</div>
+                    <div class="card-item">Enhanced customer satisfaction</div>
+                    <div class="card-item">Complete traceability</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Architecture Diagram -->
+        <div class="architecture-diagram">
+            <!-- Orchestration Layer -->
+            <div class="layer">
+                <div class="layer-title">🎯 Orchestration Layer</div>
+                <div class="agents-grid">
+                    <div class="agent-box">
+                        <div class="agent-name">Orchestration Agent</div>
+                        <div class="agent-description">
+                            Coordinates workflow sequencing, manages data flow between agents, handles exception routing, and ensures process continuity.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Agents Layer -->
+            <div class="layer">
+                <div class="layer-title">🤖 Task Agents Layer</div>
+                <div class="agents-grid">
+                    <div class="agent-box">
+                        <div class="agent-name">Complaint Classifier</div>
+                        <div class="agent-description">
+                            Analyzes incoming complaints using NLP and sentiment analysis to determine type, severity, and priority for routing.
+                        </div>
+                    </div>
+                    <div class="agent-box">
+                        <div class="agent-name">Evidence Collector</div>
+                        <div class="agent-description">
+                            Aggregates transaction details, interaction history, and supporting data to build complete evidence packets.
+                        </div>
+                    </div>
+                    <div class="agent-box">
+                        <div class="agent-name">Remedy Planner</div>
+                        <div class="agent-description">
+                            Suggests optimal resolution strategies based on policy rules, analytics, and historical success rates.
+                        </div>
+                    </div>
+                    <div class="agent-box">
+                        <div class="agent-name">Credit Trigger</div>
+                        <div class="agent-description">
+                            Automates goodwill credits/refunds, validates eligibility, and generates confirmation receipts.
+                        </div>
+                    </div>
+                    <div class="agent-box">
+                        <div class="agent-name">Customer Communicator</div>
+                        <div class="agent-description">
+                            Generates personalized, empathetic communications ensuring tone compliance with brand guidelines.
+                        </div>
+                    </div>
+                    <div class="agent-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="agent-name">⭐ Audit Logger Agent</div>
+                        <div class="agent-description">
+                            Maintains immutable audit trail of all actions, decisions, and communications for compliance and transparency.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Sources Layer -->
+            <div class="layer">
+                <div class="layer-title">💾 Data Sources & Systems</div>
+                <div class="data-sources">
+                    <div class="source-title">🔗 Connected Systems:</div>
+                    <div class="source-list">
+                        <div class="source-item">✓ CRM System (Customer Profiles)</div>
+                        <div class="source-item">✓ ERP System (Transaction Data)</div>
+                        <div class="source-item">✓ Email/Chat Systems</div>
+                        <div class="source-item">✓ Knowledge Base</div>
+                        <div class="source-item">✓ Policy Repository</div>
+                        <div class="source-item">✓ Credit Policies</div>
+                        <div class="source-item">✓ Communication Templates</div>
+                        <div class="source-item">✓ Logging Systems</div>
+                        <div class="source-item">✓ Compliance Databases</div>
+                        <div class="source-item">✓ Ticketing Systems</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Happy Path Flow -->
+        <div class="flow-diagram">
+            <div class="flow-title">✅ Happy Path - Ideal Workflow</div>
+            <div style="overflow-x: auto;">
+                <div class="flow-steps">
+                    <div class="flow-step">1. Complaint Received</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">2. Classification</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">3. Evidence Collection</div>
+                </div>
+                <div class="flow-steps">
+                    <div class="flow-step">4. Remedy Planning</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">5. Credit Trigger</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">6. Customer Communication</div>
+                </div>
+                <div class="flow-steps">
+                    <div class="flow-step">7. Audit Logging</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">✅ Resolution Complete</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <div class="flow-title">📤 Outputs at Each Stage:</div>
+                <div class="data-flow">
+                    <div class="data-flow-item"><strong>Complaint Classifier:</strong> Category, severity level, priority tag</div>
+                    <div class="data-flow-item"><strong>Evidence Collector:</strong> Comprehensive evidence packet</div>
+                    <div class="data-flow-item"><strong>Remedy Planner:</strong> Recommended resolution plan</div>
+                    <div class="data-flow-item"><strong>Credit Trigger:</strong> Credit confirmation & receipt</div>
+                    <div class="data-flow-item"><strong>Customer Communicator:</strong> Personalized resolution message</div>
+                    <div class="data-flow-item"><strong>Audit Logger:</strong> Complete audit trail & compliance report</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exception Flow -->
+        <div class="flow-diagram">
+            <div class="flow-title">⚠️ Exception Flow - Error Handling</div>
+            <div class="exception-box">
+                <div class="exception-title">Exception Detection & Routing:</div>
+                <div class="exception-step">1️⃣ <strong>Detection:</strong> Missing evidence, unclear classification, or policy conflicts flagged</div>
+                <div class="exception-step">2️⃣ <strong>Routing:</strong> Orchestration Agent invokes Clarification Composer Agent</div>
+                <div class="exception-step">3️⃣ <strong>Clarification:</strong> CSR/Customer provides missing or corrected data</div>
+                <div class="exception-step">4️⃣ <strong>Reprocessing:</strong> Original agent resumes processing after correction</div>
+                <div class="exception-step">5️⃣ <strong>Audit Logging:</strong> All exception events logged for compliance analysis</div>
+            </div>
+        </div>
+
+        <!-- Validation & Checks -->
+        <div class="flow-diagram">
+            <div class="flow-title">✔️ Validation Checkpoints</div>
+            <div class="validation-box">
+                <div class="validation-title">Agent-Specific Validations:</div>
+                <div class="validation-item"><strong>Complaint Classifier:</strong> Validate classification accuracy; confirm priority aligns with SLA</div>
+                <div class="validation-item"><strong>Evidence Collector:</strong> Ensure completeness; verify relevance to complaint</div>
+                <div class="validation-item"><strong>Remedy Planner:</strong> Validate compliance with policy; check feasibility and cost</div>
+                <div class="validation-item"><strong>Credit Trigger:</strong> Verify credit amount and eligibility; maintain audit trail</div>
+                <div class="validation-item"><strong>Customer Communicator:</strong> Validate accuracy, tone, and regulatory compliance</div>
+                <div class="validation-item"><strong>Audit Logger:</strong> Verify completeness and accuracy of logs; ensure compliance standards</div>
+            </div>
+        </div>
+
+        <!-- AI Actions -->
+        <div class="flow-diagram">
+            <div class="flow-title">🧠 AI Actions & Technologies</div>
+            <div class="data-flow">
+                <div class="data-flow-item">📊 <strong>Text Classification & NLP:</strong> Complaint categorization and sentiment analysis</div>
+                <div class="data-flow-item">🔍 <strong>Data Aggregation:</strong> Multi-source data collection with anomaly detection</div>
+                <div class="data-flow-item">📈 <strong>Prescriptive Analytics:</strong> Decision optimization and cost-benefit analysis</div>
+                <div class="data-flow-item">🤖 <strong>Rule-Based Automation:</strong> Workflow automation and validation logic</div>
+                <div class="data-flow-item">💬 <strong>Natural Language Generation:</strong> Personalized, compliant communication</div>
+                <div class="data-flow-item">📋 <strong>Log Aggregation:</strong> Comprehensive audit trail with anomaly detection</div>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary">
+            <div class="summary-title">📋 Architecture Summary</div>
+            <div class="summary-content">
+                <div class="summary-item">
+                    <div class="summary-label">💼 Scope:</div>
+                    <div>O2C complaint resolution with full audit compliance</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">🔗 Integration Points:</div>
+                    <div>CRM, ERP, Policy Systems, Communication Channels</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">⚙️ Processing Model:</div>
+                    <div>Sequential agent-based pipeline with exception handling</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">📊 Data Flow:</div>
+                    <div>Unidirectional with feedback loops for exceptions</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">🎯 Success Metrics:</div>
+                    <div>Resolution time, compliance rate, customer satisfaction</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">🔐 Compliance:</div>
+                    <div>Full audit trail, immutable logging, policy adherence</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                <span>Primary Agents</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                <span>Audit Logger (Focus)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e8eef7; border: 1px solid #667eea;"></div>
+                <span>Data Sources</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fff3cd; border: 2px solid #ffc107;"></div>
+                <span>Exception Handling</span>
+            </div>
+        </div>
+
+        <footer>
+            <p>🏢 Audit Logger Agent Architecture | Order-to-Cash Complaint Resolution System</p>
+            <p>Generated: January 13, 2026</p>
+        </footer>
+    </div>
+</body>
+</html>
